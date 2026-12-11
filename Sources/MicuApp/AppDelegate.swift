@@ -36,9 +36,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         setupHotkeyMonitor()
         hudController.prewarm()
 
-        // 初回起動時（API キー未設定）は設定画面を表示して案内する
+        // 初回起動時（API キー未設定）は起動完了後に設定画面を表示して案内する
         if KeychainStore.load() == nil {
-            openSettingsWindow()
+            DispatchQueue.main.async { [weak self] in
+                self?.openSettingsWindow()
+            }
         }
     }
 
@@ -56,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let mainMenu = NSMenu()
 
         let appMenuItem = NSMenuItem()
+        appMenuItem.title = "micu"
         let appMenu = NSMenu()
         appMenu.addItem(
             withTitle: "ウィンドウを閉じる",
@@ -74,6 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         mainMenu.addItem(appMenuItem)
 
         let editMenuItem = NSMenuItem()
+        editMenuItem.title = "編集"
         let editMenu = NSMenu(title: "編集")
         editMenu.addItem(withTitle: "取り消す", action: Selector(("undo:")), keyEquivalent: "z")
         let redoItem = NSMenuItem(title: "やり直す", action: Selector(("redo:")), keyEquivalent: "Z")
@@ -567,15 +571,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         NSApp.terminate(nil)
     }
 
+    private func activateSettingsWindow(_ window: NSWindow) {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak window] in
+            guard let window, window.isVisible else { return }
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+        }
+    }
+
     private func openSettingsWindow(initialTab: SettingsTab = .general) {
         if let existing = settingsWindow {
             settingsModel?.selectedTab = initialTab
             settingsModel?.refreshPermissions()
             settingsModel?.reloadDictionary()
             settingsModel?.reloadUsage()
-            NSApp.setActivationPolicy(.regular)
-            NSApp.activate(ignoringOtherApps: true)
-            existing.makeKeyAndOrderFront(nil)
+            activateSettingsWindow(existing)
             return
         }
 
@@ -599,14 +612,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let window = NSWindow(contentViewController: hosting)
         window.title = "micu 設定"
         window.styleMask = [.titled, .closable, .miniaturizable]
+        window.collectionBehavior.insert(.moveToActiveSpace)
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
 
         self.settingsWindow = window
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
-        window.makeKeyAndOrderFront(nil)
+        activateSettingsWindow(window)
     }
 
     func windowWillClose(_ notification: Notification) {

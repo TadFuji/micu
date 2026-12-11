@@ -65,8 +65,10 @@ final class SettingsModel: ObservableObject {
     }
 
     func pasteAPIKeyFromClipboard() {
-        guard let raw = NSPasteboard.general.string(forType: .string)?
-            .trimmingCharacters(in: .whitespacesAndNewlines),
+        let pasteboard = NSPasteboard.general
+        let candidate = pasteboard.string(forType: .string)
+            ?? (pasteboard.readObjects(forClasses: [NSString.self])?.first as? String)
+        guard let raw = candidate?.trimmingCharacters(in: .whitespacesAndNewlines),
               !raw.isEmpty else {
             apiKeyStatusIsError = true
             apiKeyStatusMessage = "クリップボードにテキストが見つかりませんでした。キーをコピーしてから押してください。"
@@ -261,15 +263,17 @@ struct SettingsView: View {
     private var generalTab: some View {
         Form {
             Section("Gemini API キー（Google AI Studio）") {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Group {
                         if model.revealAPIKey {
-                            TextField("Gemini API キーを入力（AQ. や AIza で始まります）", text: $model.apiKeyInput)
+                            TextField("", text: $model.apiKeyInput, prompt: Text("Gemini API キーを入力（AQ. や AIza で始まります）"))
                         } else {
-                            SecureField("Gemini API キーを入力（AQ. や AIza で始まります）", text: $model.apiKeyInput)
+                            SecureField("", text: $model.apiKeyInput, prompt: Text("Gemini API キーを入力（AQ. や AIza で始まります）"))
                         }
                     }
+                    .labelsHidden()
                     .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: .infinity)
 
                     Button {
                         model.revealAPIKey.toggle()
@@ -277,16 +281,20 @@ struct SettingsView: View {
                         Image(systemName: model.revealAPIKey ? "eye.slash" : "eye")
                     }
                     .help(model.revealAPIKey ? "API キーを隠す" : "API キーを表示")
+                }
 
-                    Button("貼り付け") {
+                HStack(spacing: 8) {
+                    Button("クリップボードから貼り付け") {
                         model.pasteAPIKeyFromClipboard()
                     }
+                    Spacer()
                     Button("保存") {
                         model.saveAPIKey()
                     }
                     Button(model.isTestingConnection ? "確認中..." : "接続テスト") {
                         model.testAPIKeyConnection()
                     }
+                    .buttonStyle(.borderedProminent)
                     .disabled(model.isTestingConnection)
                 }
 
