@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" role="img" aria-label="micu Floating HUD States — Normal Recording, English Mode, Organizing, and Done">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="55%" stop-color="#111C33"/>
+      <stop offset="100%" stop-color="#0D192B"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="0.22" cy="0.32" r="0.55">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="0.80" cy="0.72" r="0.55">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentStroke" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#818CF8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="tileBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0B1324" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="hudGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#283548" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#1A2436" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="hudGlassBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E304D" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#152238" stop-opacity="0.97"/>
+    </linearGradient>
+    <linearGradient id="hudBorder" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Dark-Glass Backdrop -->
+  <rect width="880" height="340" rx="20" fill="url(#bg)"/>
+  <rect width="880" height="340" rx="20" fill="url(#glowBlue)"/>
+  <rect width="880" height="340" rx="20" fill="url(#glowIndigo)"/>
+  <rect x="1" y="1" width="878" height="338" rx="19" fill="none" stroke="url(#accentStroke)" stroke-width="1.25"/>
+
+  <!-- Header Bar -->
+  <circle cx="32" cy="26" r="4.5" fill="#FF5F56" opacity="0.85"/>
+  <circle cx="48" cy="26" r="4.5" fill="#FFBD2E" opacity="0.85"/>
+  <circle cx="64" cy="26" r="4.5" fill="#27C93F" opacity="0.85"/>
+  <text x="84" y="30" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.03em">FloatingHUD Preview</text>
+  <text x="848" y="30" text-anchor="end" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="11" font-weight="600" letter-spacing="0.05em">NSPanel · .ultraThinMaterial</text>
+
+  <!-- Tile 1: Normal Recording -->
+  <g>
+    <rect x="32" y="50" width="396" height="126" rx="14" fill="url(#tileBg)" stroke="#334155" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="50" y="73" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.06em">1. NORMAL RECORDING · 右 ⌘</text>
+
+    <!-- Shadow + HUD Capsule -->
+    <rect x="106" y="102" width="248" height="58" rx="29" fill="#020617" opacity="0.55"/>
+    <rect x="106" y="96" width="248" height="58" rx="29" fill="url(#hudGlass)" stroke="url(#hudBorder)" stroke-width="1"/>
+
+    <!-- Red Recording Dot -->
+    <circle cx="135" cy="125" r="8.5" fill="#FF453A" opacity="0.22"/>
+    <circle cx="135" cy="125" r="5" fill="#FF453A"/>
+
+    <!-- Waveform Bars -->
+    <g fill="#F8FAFC" opacity="0.88">
+      <rect x="153" y="120" width="3" height="10" rx="1.5"/>
+      <rect x="159" y="117" width="3" height="16" rx="1.5"/>
+      <rect x="165" y="114" width="3" height="22" rx="1.5"/>
+      <rect x="171" y="116" width="3" height="18" rx="1.5"/>
+      <rect x="177" y="118" width="3" height="14" rx="1.5"/>
+      <rect x="183" y="115.5" width="3" height="19" rx="1.5"/>
+      <rect x="189" y="119.5" width="3" height="11" rx="1.5"/>
+    </g>
+
+    <!-- Text -->
+    <text x="206" y="121" xml:space="preserve" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="13" font-weight="600">録音中  0:04</text>
+    <text x="206" y="137" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="10" font-weight="400">離すと入力 / Escで中止</text>
+  </g>
+
+  <!-- Tile 2: English Mode Recording -->
+  <g>
+    <rect x="452" y="50" width="396" height="126" rx="14" fill="url(#tileBg)" stroke="#1E3A8A" stroke-opacity="0.6" stroke-width="1"/>
+    <text x="470" y="73" fill="#93C5FD" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.06em">2. ENGLISH MODE · Shift + 右 ⌘</text>
+
+    <!-- Shadow + HUD Capsule -->
+    <rect x="500" y="102" width="300" height="58" rx="29" fill="#020617" opacity="0.55"/>
+    <rect x="500" y="96" width="300" height="58" rx="29" fill="url(#hudGlassBlue)" stroke="#60A5FA" stroke-opacity="0.32" stroke-width="1"/>
+
+    <!-- Blue Recording Dot -->
+    <circle cx="527" cy="125" r="8.5" fill="#0A84FF" opacity="0.25"/>
+    <circle cx="527" cy="125" r="5" fill="#0A84FF"/>
+
+    <!-- EN Badge -->
+    <rect x="542" y="116" width="28" height="18" rx="9" fill="#0A84FF"/>
+    <text x="556" y="128.5" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'SF Pro Text', sans-serif" font-size="10" font-weight="700">EN</text>
+
+    <!-- Waveform Bars -->
+    <g fill="#F8FAFC" opacity="0.9">
+      <rect x="581" y="120" width="3" height="10" rx="1.5"/>
+      <rect x="587" y="117" width="3" height="16" rx="1.5"/>
+      <rect x="593" y="114" width="3" height="22" rx="1.5"/>
+      <rect x="599" y="116" width="3" height="18" rx="1.5"/>
+      <rect x="605" y="118" width="3" height="14" rx="1.5"/>
+      <rect x="611" y="115.5" width="3" height="19" rx="1.5"/>
+      <rect x="617" y="119.5" width="3" height="11" rx="1.5"/>
+    </g>
+
+    <!-- Text -->
+    <text x="634" y="121" xml:space="preserve" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="13" font-weight="600">英語モード  0:04</text>
+    <text x="634" y="137" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="10" font-weight="400">離すと英文で入力 / Escで中止</text>
+  </g>
+
+  <!-- Tile 3: Organizing -->
+  <g>
+    <rect x="32" y="192" width="396" height="126" rx="14" fill="url(#tileBg)" stroke="#334155" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="50" y="215" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.06em">3. ORGANIZING · Gemini GenerateContent</text>
+
+    <!-- Shadow + HUD Capsule -->
+    <rect x="122" y="244" width="216" height="58" rx="29" fill="#020617" opacity="0.55"/>
+    <rect x="122" y="238" width="216" height="58" rx="29" fill="url(#hudGlass)" stroke="url(#hudBorder)" stroke-width="1"/>
+
+    <!-- Spinner -->
+    <circle cx="153.5" cy="267" r="7.5" fill="none" stroke="#475569" stroke-width="2.2"/>
+    <path d="M 153.5 259.5 A 7.5 7.5 0 0 1 161 267" fill="none" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Text -->
+    <text x="173" y="271.5" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="13" font-weight="500">英文に整理しています...</text>
+  </g>
+
+  <!-- Tile 4: Done -->
+  <g>
+    <rect x="452" y="192" width="396" height="126" rx="14" fill="url(#tileBg)" stroke="#14532D" stroke-opacity="0.6" stroke-width="1"/>
+    <text x="470" y="215" fill="#86EFAC" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.06em">4. DONE · Auto-Pasted via Cmd+V</text>
+
+    <!-- Shadow + HUD Capsule -->
+    <rect x="551" y="244" width="198" height="58" rx="29" fill="#020617" opacity="0.55"/>
+    <rect x="551" y="238" width="198" height="58" rx="29" fill="url(#hudGlass)" stroke="#4ADE80" stroke-opacity="0.28" stroke-width="1"/>
+
+    <!-- Green Checkmark Circle -->
+    <circle cx="583.5" cy="267" r="8.5" fill="#30D158"/>
+    <path d="M 579.3 267.2 L 582.2 270.1 L 588 264.1" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Text -->
+    <text x="603" y="271.5" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', sans-serif" font-size="13" font-weight="500">英文を入力しました</text>
+  </g>
+</svg>

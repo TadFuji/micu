@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Swift Test, Coverage, Lint & App Self-Check
+    runs-on: macos-15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Show Swift toolchain version
+        run: swift --version
+
+      - name: Run unit tests with code coverage
+        run: swift test --enable-code-coverage
+
+      - name: Print MicuCore coverage report
+        run: |
+          BIN_PATH="$(swift build --show-bin-path)"
+          PROFDATA="${BIN_PATH}/codecov/default.profdata"
+          if [ ! -f "${PROFDATA}" ]; then
+            PROFDATA="$(find -L .build -name 'default.profdata' -print -quit 2>/dev/null || true)"
+          fi
+          TEST_BIN=""
+          for candidate in \
+            "${BIN_PATH}/MicuCoreTests.xctest/Contents/MacOS/MicuCoreTests" \
+            "${BIN_PATH}/micuPackageTests.xctest/Contents/MacOS/micuPackageTests"; do
+            if [ -x "${candidate}" ]; then
+              TEST_BIN="${candidate}"
+              break
+            fi
+          done
+          if [ -z "${TEST_BIN}" ]; then
+            TEST_BIN="$(find -L "${BIN_PATH}" -path '*.xctest/Contents/MacOS/*' -type f -perm -111 -print -quit 2>/dev/null || true)"
+          fi
+          if [ -n "${TEST_BIN}" ] && [ -f "${PROFDATA}" ]; then
+            xcrun llvm-cov report "${TEST_BIN}" \
+              -instr-profile="${PROFDATA}" \
+              --ignore-filename-regex='\.build|Tests/' \
+              Sources/MicuCore
+          else
+            echo "Coverage binary or profdata not found (BIN_PATH=${BIN_PATH}); skipping llvm-cov summary."
+          fi
+
+      - name: Lint shell scripts with shellcheck (if installed)
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck scripts/*.sh
+          else
+            echo "shellcheck is not installed; skipping shell script lint."
+          fi
+
+      - name: Build ad-hoc signed .app bundle
+        run: ./scripts/build_app.sh --adhoc
+
+      - name: Verify bundled app icon (when present in repo)
+        run: |
+          if [ -f Resources/AppIcon.icns ]; then
+            test -f dist/micu.app/Contents/Resources/AppIcon.icns
+          else
+            echo "Resources/AppIcon.icns not present; skipping bundled icon check."
+          fi
+
+      - name: Run binary self-check
+        run: dist/micu.app/Contents/MacOS/micu --self-check

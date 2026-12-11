@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 260" role="img" aria-label="micu — Fast Push-to-Talk Voice Dictation and English Mode for macOS">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="55%" stop-color="#111C33"/>
+      <stop offset="100%" stop-color="#0D192B"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="0.22" cy="0.35" r="0.55">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="0.82" cy="0.72" r="0.5">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="iconFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="accentStroke" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#818CF8" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="260" rx="22" fill="url(#bg)"/>
+  <rect width="960" height="260" rx="22" fill="url(#glowBlue)"/>
+  <rect width="960" height="260" rx="22" fill="url(#glowIndigo)"/>
+  <rect x="1" y="1" width="958" height="258" rx="21" fill="none" stroke="url(#accentStroke)" stroke-width="1.5"/>
+
+  <!-- Subtle decorative macOS window dots -->
+  <circle cx="34" cy="28" r="5" fill="#FF5F56" opacity="0.85"/>
+  <circle cx="52" cy="28" r="5" fill="#FFBD2E" opacity="0.85"/>
+  <circle cx="70" cy="28" r="5" fill="#27C93F" opacity="0.85"/>
+  <text x="896" y="32" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="11" font-weight="600" letter-spacing="0.06em">MACOS 14+ · SWIFT 6</text>
+
+  <!-- App Icon Badge -->
+  <g transform="translate(56, 68)">
+    <rect width="104" height="104" rx="26" fill="url(#iconFill)"/>
+    <rect x="1" y="1" width="102" height="102" rx="25" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>
+    <!-- Mic capsule -->
+    <rect x="42" y="23" width="20" height="34" rx="10" fill="#FFFFFF"/>
+    <!-- Mic arc & stem -->
+    <path d="M32 48 C32 61 40 69 52 69 C64 69 72 61 72 48" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>
+    <line x1="52" y1="69" x2="52" y2="80" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>
+    <line x1="40" y1="80" x2="64" y2="80" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="188" y="114" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif" font-size="52" font-weight="700" letter-spacing="-0.02em">micu</text>
+  <text x="188" y="148" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif" font-size="18" font-weight="400">Fast Push-to-Talk Voice Dictation &amp; English Mode for macOS</text>
+
+  <!-- Feature Shortcut Pills -->
+  <g transform="translate(188, 174)">
+    <!-- Pill 1: Right Command -->
+    <rect width="176" height="32" rx="16" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+    <circle cx="18" cy="16" r="5" fill="#EF4444"/>
+    <text x="32" y="21" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="13" font-weight="600">右 ⌘ Hold to Speak</text>
+
+    <!-- Pill 2: Shift + Right Command -->
+    <g transform="translate(188, 0)">
+      <rect width="218" height="32" rx="16" fill="#172554" stroke="#2563EB" stroke-opacity="0.7" stroke-width="1"/>
+      <rect x="10" y="7" width="28" height="18" rx="9" fill="#2563EB"/>
+      <text x="24" y="20" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="10.5" font-weight="700">EN</text>
+      <text x="46" y="21" fill="#E0F2FE" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="13" font-weight="600">Shift + 右 ⌘ English Mode</text>
+    </g>
+
+    <!-- Pill 3: Zero Deps -->
+    <g transform="translate(418, 0)">
+      <rect width="298" height="32" rx="16" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+      <text x="149" y="21" text-anchor="middle" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="12.5" font-weight="500">Zero Dependencies · Gemini Transcribe 1</text>
+    </g>
+  </g>
+
+  <!-- Right-side subtle waveform accent -->
+  <g transform="translate(790, 74)" opacity="0.85">
+    <rect x="0" y="34" width="6" height="28" rx="3" fill="#38BDF8" opacity="0.35"/>
+    <rect x="14" y="20" width="6" height="56" rx="3" fill="#38BDF8" opacity="0.55"/>
+    <rect x="28" y="8" width="6" height="80" rx="3" fill="#38BDF8" opacity="0.85"/>
+    <rect x="42" y="22" width="6" height="52" rx="3" fill="#60A5FA" opacity="0.75"/>
+    <rect x="56" y="14" width="6" height="68" rx="3" fill="#818CF8" opacity="0.8"/>
+    <rect x="70" y="28" width="6" height="40" rx="3" fill="#818CF8" opacity="0.5"/>
+    <rect x="84" y="38" width="6" height="20" rx="3" fill="#818CF8" opacity="0.3"/>
+  </g>
+</svg>
