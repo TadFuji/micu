@@ -49,7 +49,7 @@ final class GlobalHotkeyMonitor {
 
         globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] event in
             let type = event.type
-            let keyCode = event.keyCode
+            let keyCode = Self.extractKeyCode(from: event)
             let flagsRaw = event.modifierFlags.rawValue
             if Thread.isMainThread {
                 MainActor.assumeIsolated {
@@ -64,7 +64,7 @@ final class GlobalHotkeyMonitor {
 
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: mask) { [weak self] event in
             let type = event.type
-            let keyCode = event.keyCode
+            let keyCode = Self.extractKeyCode(from: event)
             let flagsRaw = event.modifierFlags.rawValue
             if Thread.isMainThread {
                 MainActor.assumeIsolated {
@@ -175,6 +175,15 @@ final class GlobalHotkeyMonitor {
 
         default:
             break
+        }
+    }
+
+    nonisolated private static func extractKeyCode(from event: NSEvent) -> UInt16 {
+        switch event.type {
+        case .flagsChanged, .keyDown, .keyUp:
+            return event.keyCode
+        default:
+            return 0
         }
     }
 
