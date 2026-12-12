@@ -101,12 +101,21 @@ Displayed in a non-activating floating `NSPanel` (`.ultraThinMaterial`), the HUD
 
 ## Quick Start
 
+### Install via DMG Installer
+
+If `micu.dmg` is attached to a GitHub Release, you can install without building from source:
+
+1. Download and double-click `micu.dmg`.
+2. Drag **`micu.app` into the `Applications` folder** inside the mounted window.
+3. Launch `micu` from `/Applications`.
+   - **First-launch note (unnotarized open-source build)**: If macOS Gatekeeper blocks the first launch, go to **System Settings → Privacy & Security → Open Anyway**, or run `xattr -cr /Applications/micu.app` in Terminal.
+
 ### Prerequisites
-- **macOS 14.0+** (Sonoma or newer)
-- **Xcode 16+ / Swift 6.0+** (or Command Line Tools for Xcode)
+- **macOS 14.0+** (Sonoma or newer; DMG builds are Universal binaries for both Apple Silicon and Intel Macs)
+- **Xcode 16+ / Swift 6.0+** (or Command Line Tools for Xcode when building from source)
 - A **Google AI Studio** Gemini API key (`AQ.` or `AIza` prefix)
 
-### Build & Run
+### Build & Run from Source
 
 ```bash
 # 1. Clone the repository
@@ -127,7 +136,8 @@ make build-adhoc
 make check
 make run
 
-# 5. Additional targets (code coverage, reproducible app icon, release archive)
+# 5. Additional targets (DMG installer, code coverage, reproducible app icon, release zip)
+make dmg
 make coverage
 make icon
 make package

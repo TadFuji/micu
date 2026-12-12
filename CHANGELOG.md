@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - Bilingual documentation (`README.md` and `README_EN.md`), `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, SVG hero banner, `assets/hud-preview.svg`, `Makefile`, `.editorconfig`, `LICENSE` (MIT), `CODE_OF_CONDUCT.md` (Contributor Covenant v2.1), `CONTRIBUTING.md`, `SECURITY.md`, `.github/dependabot.yml`, and GitHub Actions CI workflow (`.github/workflows/ci.yml`).
-- `--adhoc` and `--help` CLI options in `scripts/build_app.sh`, reproducible app icon pipeline (`scripts/generate_icon.swift` -> `Resources/AppIcon.icns`), and `make icon`, `make coverage`, and `make package` targets.
+- `--adhoc` and `--help` CLI options in `scripts/build_app.sh`, reproducible app icon pipeline (`scripts/generate_icon.swift` -> `Resources/AppIcon.icns`), Universal DMG installer pipeline (`scripts/build_dmg.sh`, `scripts/generate_dmg_bg.swift`, `make dmg`, `make dmg-native`), and `make icon`, `make coverage`, and `make package` targets.
 - DocC `///` documentation comments across public `MicuCore` APIs and expanded `MicuCoreTests` coverage (`ModelsTests`, `GeminiClientTests`, `HotkeyStateMachineTests`, `UsageStoreTests`).
 
 ### Changed

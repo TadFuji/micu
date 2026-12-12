@@ -101,12 +101,21 @@
 
 ## クイックスタート
 
+### インストール方法（DMG インストーラー）
+
+GitHub Releases に `micu.dmg` が添付されている場合は、ソースからビルドせずにすぐ導入できます。
+
+1. `micu.dmg` をダウンロードしてダブルクリックで開きます。
+2. 開いたウィンドウ内で **`micu.app` を `Applications` フォルダへドラッグ＆ドロップ** します。
+3. アプリケーションフォルダから `micu` を起動します。
+   - **初回起動時の注意（Apple 公証なしのオープンソース配布版）**: 初回に「開発元を確認できないため開けません」等が表示された場合は、**「システム設定」→「プライバシーとセキュリティ」→「このまま開く」** を押すか、ターミナルで `xattr -cr /Applications/micu.app` を実行してください。
+
 ### 動作環境
-- **OS**: macOS 14.0（Sonoma）以降
-- **ツールチェイン**: Xcode 16 / Swift 6.0 以降（コマンドラインツールのみでも可）
+- **OS**: macOS 14.0（Sonoma）以降（DMG 版は Apple Silicon / Intel 両対応 Universal バイナリ）
+- **ツールチェイン**: Xcode 16 / Swift 6.0 以降（ソースビルド時）
 - **API キー**: Google AI Studio の Gemini API キー（`AQ.` / `AIza` に対応）
 
-### ビルドと起動
+### ソースからビルドと起動
 
 ```bash
 # 1. リポジトリを取得
@@ -127,7 +136,8 @@ make build-adhoc
 make check
 make run
 
-# 5. その他の便利なターゲット（カバレッジ計測 / アイコン再生成 / 配布アーカイブ作成）
+# 5. その他の便利なターゲット（DMG インストーラー / カバレッジ計測 / アイコン再生成 / ZIP 配布）
+make dmg
 make coverage
 make icon
 make package

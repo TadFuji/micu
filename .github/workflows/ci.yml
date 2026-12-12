@@ -73,3 +73,9 @@ jobs:
 
       - name: Run binary self-check
         run: dist/micu.app/Contents/MacOS/micu --self-check
+
+      - name: Build and verify DMG installer (native, headless)
+        run: |
+          ./scripts/build_dmg.sh --native --no-finder
+          hdiutil verify dist/micu.dmg
+          test -f dist/micu.dmg.sha256

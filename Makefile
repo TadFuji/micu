@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help test coverage icon build build-adhoc package check run clean
+.PHONY: help test coverage icon build build-adhoc dmg dmg-native package check run clean
 
 help: ## Show available make targets
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n\nTargets:\n"} /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2 } END {print ""}' $(MAKEFILE_LIST)
@@ -26,6 +26,12 @@ build-adhoc: ## Build Release .app bundle with ad-hoc signature (for CI or cert-
 
 package: ## Package dist/micu.app into a local zip and SHA-256 checksum
 	./scripts/package_release.sh
+
+dmg: ## Build Universal (arm64 + x86_64) installer dist/micu.dmg
+	./scripts/build_dmg.sh
+
+dmg-native: ## Build native-arch dist/micu.dmg without Finder styling (for CI)
+	./scripts/build_dmg.sh --native --no-finder
 
 check: test ## Run unit tests and app bundle self-check
 	@if [ ! -x dist/micu.app/Contents/MacOS/micu ]; then ./scripts/build_app.sh --adhoc; fi

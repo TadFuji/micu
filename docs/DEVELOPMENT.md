@@ -29,6 +29,8 @@ All common workflows are exposed through the `Makefile` and `scripts/`:
 | `make build-adhoc` | Build Release binary and sign `dist/micu.app` with an ad-hoc signature (`--adhoc`) |
 | `make check` | Run unit tests and execute `dist/micu.app/Contents/MacOS/micu --self-check` |
 | `make package` | Package `dist/micu.app` into a distributable release archive via `scripts/package_release.sh` |
+| `make dmg` | Build a Universal (`arm64` + `x86_64`) `dist/micu.dmg` installer with custom Retina background |
+| `make dmg-native` | Build a native-arch `dist/micu.dmg` without Finder styling (for CI/headless sessions) |
 | `make run` | Open `dist/micu.app` |
 | `make clean` | Clean `.build/` and `dist/` |
 
@@ -37,7 +39,10 @@ All common workflows are exposed through the `Makefile` and `scripts/`:
 ```bash
 ./scripts/build_app.sh --help
 ./scripts/build_app.sh --adhoc
+./scripts/build_dmg.sh --help
+./scripts/build_dmg.sh --native --no-finder
 swift scripts/generate_icon.swift
+swift scripts/generate_dmg_bg.swift /tmp/dmg-bg.png
 ./scripts/package_release.sh
 ```
 
@@ -61,6 +66,7 @@ macOS tracks **Microphone** and **Accessibility** permissions against an app's c
 
 - **Recommended (`make build`)**: `scripts/build_app.sh` automatically looks up the first `"Apple Development: ..."` identity in your Keychain (or you can specify `MICU_SIGN_IDENTITY="Apple Development: Your Name (TEAMID)"`) and signs with Hardened Runtime (`--options runtime`) and `Resources/micu.entitlements`. Because the Designated Requirement stays constant across rebuilds, you do **not** have to re-grant Accessibility permissions every time you rebuild.
 - **Ad-hoc (`make build-adhoc`)**: Uses `--sign -`. Ideal for CI and quick local builds without an Apple Developer account, though macOS may require re-toggling Accessibility permission after rebuilding.
+- **Public DMG (`make dmg`)**: Stages a fresh Universal (`arm64` + `x86_64`) `micu.app` in a temporary directory and defaults to **ad-hoc Hardened Runtime signing** (`-`) without touching your local `dist/micu.app`. This ensures personal `Apple Development` certificate identities are never embedded inside distributable DMGs (override via `--sign-identity` or `MICU_DMG_SIGN_IDENTITY` if distributing with a Developer ID certificate).
 
 ---
 
