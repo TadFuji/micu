@@ -149,7 +149,6 @@ DMG_SRC="${STAGING_ROOT}/dmg-src"
 mkdir -p "${DMG_SRC}/.background"
 ditto "${STAGED_APP}" "${DMG_SRC}/micu.app"
 ln -s /Applications "${DMG_SRC}/Applications"
-cp "${ICON_PATH}" "${DMG_SRC}/.VolumeIcon.icns"
 
 echo "Rendering Retina DMG background..."
 swift "${PROJECT_DIR}/scripts/generate_dmg_bg.swift" "${DMG_SRC}/.background/background.png"
@@ -174,14 +173,8 @@ if [[ -z "${MOUNT_DIR}" || ! -d "${MOUNT_DIR}" ]]; then
     exit 1
 fi
 
-if [[ ! -f "${MOUNT_DIR}/.VolumeIcon.icns" ]]; then
-    cp "${ICON_PATH}" "${MOUNT_DIR}/.VolumeIcon.icns"
-fi
-
 if command -v SetFile >/dev/null 2>&1; then
-    SetFile -a C "${MOUNT_DIR}" || true
     SetFile -a V "${MOUNT_DIR}/.background" || true
-    SetFile -a V "${MOUNT_DIR}/.VolumeIcon.icns" || true
 fi
 
 if [[ "${USE_FINDER}" == "1" ]]; then

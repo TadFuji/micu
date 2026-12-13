@@ -82,7 +82,8 @@ final class GlobalHotkeyMonitor {
         let notifications: [Notification.Name] = [
             NSWorkspace.willSleepNotification,
             NSWorkspace.screensDidSleepNotification,
-            NSWorkspace.sessionDidResignActiveNotification
+            NSWorkspace.sessionDidResignActiveNotification,
+            NSWorkspace.didActivateApplicationNotification
         ]
         workspaceObservers = notifications.map { name in
             wsCenter.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in

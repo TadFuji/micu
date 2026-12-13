@@ -38,7 +38,6 @@ final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
 
     private var recorder: AVAudioRecorder?
     private var currentFileURL: URL?
-    private var pendingFileURL: URL?
     private var meterTimer: Timer?
     private var startedAt: Date?
     private var peakDecibels: Float = -160.0
@@ -156,26 +155,15 @@ final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
             throw AudioRecorderError.silentAudio
         }
 
-        do {
-            let data = try Data(contentsOf: fileURL)
-            guard data.count > 128 else {
-                try? FileManager.default.removeItem(at: fileURL)
-                throw AudioRecorderError.emptyAudio
-            }
-            discardPendingFile()
-            self.pendingFileURL = fileURL
-            return data
-        } catch {
+        defer {
             try? FileManager.default.removeItem(at: fileURL)
-            throw error
         }
-    }
 
-    func discardPendingFile() {
-        if let pendingFileURL {
-            try? FileManager.default.removeItem(at: pendingFileURL)
-            self.pendingFileURL = nil
+        let data = try Data(contentsOf: fileURL)
+        guard data.count > 128 else {
+            throw AudioRecorderError.emptyAudio
         }
+        return data
     }
 
     func cancel() {
@@ -192,7 +180,6 @@ final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
             try? FileManager.default.removeItem(at: fileURL)
             currentFileURL = nil
         }
-        discardPendingFile()
     }
 
     nonisolated func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {

@@ -6,7 +6,9 @@ import MicuCore
 
 if CommandLine.arguments.contains("--self-check") {
     let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("micu-selfcheck-\(UUID().uuidString)", isDirectory: true)
-    defer { try? FileManager.default.removeItem(at: tempDir) }
+    let cleanupTempDir = {
+        try? FileManager.default.removeItem(at: tempDir)
+    }
 
     do {
         let store = DictionaryStore(fileURL: tempDir.appendingPathComponent("dictionary.txt"))
@@ -24,12 +26,15 @@ if CommandLine.arguments.contains("--self-check") {
         )
         guard sampleReq.url?.absoluteString.contains("/interactions") == true else {
             fputs("self-check failed: unexpected endpoint\n", stderr)
+            cleanupTempDir()
             Foundation.exit(1)
         }
         print("micu self-check OK")
+        cleanupTempDir()
         Foundation.exit(0)
     } catch {
         fputs("self-check failed: \(error)\n", stderr)
+        cleanupTempDir()
         Foundation.exit(1)
     }
 }

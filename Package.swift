@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: MIT
 // swift-tools-version: 6.0
+// SPDX-License-Identifier: MIT
 import PackageDescription
 
 let package = Package(

@@ -65,8 +65,8 @@ test -f dist/micu.app/Contents/Resources/AppIcon.icns
 macOS tracks **Microphone** and **Accessibility** permissions against an app's code-signing identity and Designated Requirement:
 
 - **Recommended (`make build`)**: `scripts/build_app.sh` automatically looks up the first `"Apple Development: ..."` identity in your Keychain (or you can specify `MICU_SIGN_IDENTITY="Apple Development: Your Name (TEAMID)"`) and signs with Hardened Runtime (`--options runtime`) and `Resources/micu.entitlements`. Because the Designated Requirement stays constant across rebuilds, you do **not** have to re-grant Accessibility permissions every time you rebuild.
-- **Ad-hoc (`make build-adhoc`)**: Uses `--sign -`. Ideal for CI and quick local builds without an Apple Developer account, though macOS may require re-toggling Accessibility permission after rebuilding.
-- **Public DMG (`make dmg`)**: Stages a fresh Universal (`arm64` + `x86_64`) `micu.app` in a temporary directory and defaults to **ad-hoc Hardened Runtime signing** (`-`) without touching your local `dist/micu.app`. This ensures personal `Apple Development` certificate identities are never embedded inside distributable DMGs (override via `--sign-identity` or `MICU_DMG_SIGN_IDENTITY` if distributing with a Developer ID certificate).
+- **Ad-hoc (`make build-adhoc`)**: Passes `--adhoc`, which forces `--sign -` (skipping local `Apple Development` certificate lookup). Ideal for CI and clean redistributable builds, though macOS may require re-toggling Accessibility permission after rebuilding.
+- **Public ZIP (`make package`) & DMG (`make dmg`)**: Both stage a fresh `micu.app` in a temporary directory and default to **ad-hoc Hardened Runtime signing** (`-`) without touching your local `dist/micu.app` (`make dmg` compiles Universal `arm64` + `x86_64`). This ensures personal `Apple Development` certificate identities are never embedded inside distributable archives or DMGs (override via `--sign-identity`, `MICU_PACKAGE_SIGN_IDENTITY`, or `MICU_DMG_SIGN_IDENTITY` if distributing with a Developer ID certificate).
 
 ---
 
@@ -100,6 +100,6 @@ If you fork or redistribute your own build, update the identifier consistently i
 - **Auto-paste does not insert text (falls back to clipboard copy)**  
   Open **System Settings → Privacy & Security → Accessibility** (macOS Sequoia/Tahoe may label this **Device Control & Data Access** / デバイスの制御とデータへのアクセス) and ensure `micu` is enabled. If you recently switched from ad-hoc signing to `Apple Development` signing (or vice versa), remove the old `micu` entry with `−` and re-add `dist/micu.app` with `+`.
 - **Keychain prompt or API key not found after switching signing identities**  
-  When changing signing identities, macOS Keychain ACLs may block access to an item created by the previous signature. Re-save your Gemini API key in Settings → General, or launch with `GEMINI_API_KEY` set in the environment as a fallback.
+  When changing signing identities, macOS Keychain ACLs may block access to an item created by the previous signature (`KeychainStore` surfaces a clear hint in Settings). Re-save or test your Gemini API key in Settings → General. When no Keychain item exists at all, launching with `GEMINI_API_KEY` set in the environment works as a fallback.
 - **Dictation does not start inside password fields or Terminal Secure Keyboard Entry**  
   By design, `GlobalHotkeyMonitor` and `AudioRecorder` abort whenever `IsSecureEventInputEnabled()` is `true`. In Terminal.app, verify **Terminal → Secure Keyboard Entry** is unchecked if you want dictation inside terminal windows.

@@ -35,6 +35,6 @@ make check
 - [ ] `make build-adhoc` (or `make build`) and `make check` succeed.
 - [ ] If icon generation changed, `make icon` was run so `Resources/AppIcon.icns` is up to date.
 - [ ] Public `MicuCore` APIs have accurate DocC `///` comments.
-- [ ] New `.swift` files include `// SPDX-License-Identifier: MIT` at the top.
+- [ ] New `.swift` files include `// SPDX-License-Identifier: MIT` at the top (`Package.swift` places it on line 2 right below `// swift-tools-version: 6.0`).
 - [ ] Documentation (`README.md`, `README_EN.md`, `docs/`) is updated if user-facing behavior or settings change.
 - [ ] No API keys, personal identifiers, or local machine paths are included in code or tests.

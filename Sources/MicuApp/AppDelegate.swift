@@ -21,8 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var history: [HistoryItem] = []
     private var isProcessing = false
     private var activeDictationMode: DictationMode = .normal
+    private var activeTargetAppPID: pid_t?
     private var failedAudioData: Data?
     private var failedDictationMode: DictationMode = .normal
+    private var cachedTodaySummary: UsageBucketSummary = .empty
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -35,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         setupAudioRecorder()
         setupHotkeyMonitor()
         hudController.prewarm()
+        refreshTodaySummaryInBackground()
 
         // 初回起動時（API キー未設定）は起動完了後に設定画面を表示して案内する
         if KeychainStore.load() == nil {
@@ -48,6 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         hotkeyMonitor?.stop()
         audioRecorder.cancel()
         activeDictationMode = .normal
+        activeTargetAppPID = nil
         failedAudioData = nil
         failedDictationMode = .normal
     }
@@ -110,6 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
                 self.hotkeyMonitor.forceReset()
                 self.audioRecorder.cancel()
                 self.activeDictationMode = .normal
+                self.activeTargetAppPID = nil
                 self.updateStatusIcon(for: .idle)
                 self.hudController.update(phase: .error("パスワード入力画面などが開かれたため録音を中止しました"))
                 return
@@ -120,6 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             guard let self else { return }
             self.hotkeyMonitor.forceReset()
             self.activeDictationMode = .normal
+            self.activeTargetAppPID = nil
             self.updateStatusIcon(for: .idle)
             self.hudController.update(phase: .error(reason))
         }
@@ -158,7 +164,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         englishGuideItem.isEnabled = false
         menu.addItem(englishGuideItem)
 
-        let todaySummary = usageStore.summary().today
+        let todaySummary = cachedTodaySummary
         let formattedToday = Self.tokenFormatter.string(from: NSNumber(value: todaySummary.totalTokens)) ?? "\(todaySummary.totalTokens)"
         let usageItem = NSMenuItem(
             title: "今日のトークン: \(formattedToday) トークン（\(todaySummary.requestCount)回）",
@@ -243,6 +249,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             }
         case .cancelRecording(let reason):
             activeDictationMode = .normal
+            activeTargetAppPID = nil
             audioRecorder.cancel()
             updateStatusIcon(for: .idle)
             switch reason {
@@ -262,6 +269,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private func beginDictation(mode: DictationMode) {
         if IsSecureEventInputEnabled() {
             activeDictationMode = .normal
+            activeTargetAppPID = nil
             hotkeyMonitor.forceReset()
             hudController.update(phase: .error("パスワード入力欄では音声入力を利用できません"))
             return
@@ -269,12 +277,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         if settingsWindow?.isVisible == true && settingsWindow?.isKeyWindow == true {
             activeDictationMode = .normal
+            activeTargetAppPID = nil
             hotkeyMonitor.forceReset()
             return
         }
 
         guard !isProcessing else {
             activeDictationMode = .normal
+            activeTargetAppPID = nil
             hotkeyMonitor.forceReset()
             hudController.update(phase: .error("前の入力を処理中です。少しお待ちください。"))
             return
@@ -282,6 +292,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         guard KeychainStore.load() != nil else {
             activeDictationMode = .normal
+            activeTargetAppPID = nil
             hotkeyMonitor.forceReset()
             hudController.update(phase: .error("先に設定画面から API キーを登録してください"))
             openSettingsWindow()
@@ -291,6 +302,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let authStatus = AudioRecorder.authorizationStatus()
         if authStatus == .notDetermined {
             activeDictationMode = .normal
+            activeTargetAppPID = nil
             hotkeyMonitor.forceReset()
             Task { @MainActor [weak self] in
                 let granted = await AudioRecorder.requestPermission()
@@ -307,21 +319,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         if authStatus != .authorized {
             activeDictationMode = .normal
+            activeTargetAppPID = nil
             hotkeyMonitor.forceReset()
             hudController.update(phase: .error("マイクの使用が許可されていません"))
             openSettingsWindow()
             return
         }
 
-        failedAudioData = nil
-        failedDictationMode = .normal
         activeDictationMode = mode
+        activeTargetAppPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
         hudController.update(phase: .recording(elapsed: 0, level: 0, mode: mode))
         do {
             try audioRecorder.startRecording()
             updateStatusIcon(for: .recording(elapsed: 0, level: 0, mode: mode))
         } catch {
             activeDictationMode = .normal
+            activeTargetAppPID = nil
             hotkeyMonitor.forceReset()
             updateStatusIcon(for: .idle)
             hudController.update(phase: .error(error.localizedDescription))
@@ -329,6 +342,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     private func finishDictation(mode: DictationMode) {
+        let targetPID = activeTargetAppPID
+        activeTargetAppPID = nil
         guard !isProcessing else { return }
 
         guard let apiKey = KeychainStore.load() else {
@@ -351,11 +366,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             return
         }
 
-        processAudioData(audioData, apiKey: apiKey, mode: mode)
+        processAudioData(audioData, apiKey: apiKey, mode: mode, targetAppPID: targetPID)
     }
 
-    private func processAudioData(_ audioData: Data, apiKey: String, mode: DictationMode) {
+    private func processAudioData(_ audioData: Data, apiKey: String, mode: DictationMode, targetAppPID: pid_t?) {
         isProcessing = true
+        failedAudioData = nil
+        failedDictationMode = .normal
         let currentSettings = settings
         updateStatusIcon(for: .transcribing(mode: mode))
         hudController.update(phase: .transcribing(mode: mode))
@@ -389,7 +406,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
                 guard !trimmedRaw.isEmpty else {
                     self.failedAudioData = nil
                     self.failedDictationMode = .normal
-                    self.audioRecorder.discardPendingFile()
                     let silentRecord = UsageRecord(
                         transcribeModel: GeminiClient.transcribeModel,
                         transcribeUsage: transcribeResult.usage
@@ -441,11 +457,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
                 self.failedAudioData = nil
                 self.failedDictationMode = .normal
-                self.audioRecorder.discardPendingFile()
 
                 let pasteResult = await PasteController.paste(
                     text: finalText,
-                    restoreClipboard: currentSettings.restoreClipboard
+                    restoreClipboard: currentSettings.restoreClipboard,
+                    expectedFrontmostPID: targetAppPID
                 )
 
                 self.appendHistory(rawText: trimmedRaw, finalText: finalText)
@@ -457,6 +473,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
                     self.hudController.update(phase: .error("クリップボードにコピーしました（自動入力には「デバイスの制御とデータへのアクセス」許可が必要です）"))
                 case .copiedOnlySendFailed:
                     self.hudController.update(phase: .error("クリップボードにコピーしました（自動貼り付けに失敗したため Cmd+V で貼り付けてください）"))
+                case .skippedSecureInput:
+                    self.hudController.update(phase: .error("パスワード入力欄に切り替わったため入力を中止しました（メニューの履歴からコピーできます）"))
+                case .skippedFocusChanged(let copiedToClipboard):
+                    if copiedToClipboard {
+                        self.hudController.update(phase: .error("別のアプリに切り替わったためクリップボードへコピーしました（Cmd+V で貼り付けできます）"))
+                    } else {
+                        self.hudController.update(phase: .error("別のアプリに切り替わったため入力を保留しました（メニューの履歴からコピーできます）"))
+                    }
                 }
 
                 let record = UsageRecord(
@@ -483,12 +507,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     // MARK: - Helpers & Actions
 
+    private func refreshTodaySummaryInBackground() {
+        let store = usageStore
+        Task {
+            let today = await Task.detached(priority: .utility) {
+                store.summary().today
+            }.value
+            self.cachedTodaySummary = today
+        }
+    }
+
     private func recordUsageInBackground(_ record: UsageRecord) {
         let store = usageStore
         Task {
-            await Task.detached(priority: .utility) {
+            let today = await Task.detached(priority: .utility) { () -> UsageBucketSummary in
                 try? store.record(record)
+                return store.summary().today
             }.value
+            self.cachedTodaySummary = today
             if settingsWindow?.isVisible == true {
                 settingsModel?.reloadUsage()
             }
@@ -542,7 +578,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             openSettingsWindow()
             return
         }
-        processAudioData(audioData, apiKey: apiKey, mode: failedDictationMode)
+        let targetPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        processAudioData(audioData, apiKey: apiKey, mode: failedDictationMode, targetAppPID: targetPID)
     }
 
     @objc private func openSettingsAction() {
@@ -597,15 +634,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             dictionaryStore: dictionaryStore,
             usageStore: usageStore,
             geminiClient: geminiClient,
-            initialTab: initialTab
-        ) { [weak self] updated in
-            guard let self else { return }
-            self.settings = updated
-            self.hotkeyMonitor.update(
-                triggerKey: updated.triggerKey,
-                minRecordingSeconds: updated.minRecordingSeconds
-            )
-        }
+            initialTab: initialTab,
+            onSettingsChanged: { [weak self] updated in
+                guard let self else { return }
+                self.settings = updated
+                self.hotkeyMonitor.update(
+                    triggerKey: updated.triggerKey,
+                    minRecordingSeconds: updated.minRecordingSeconds
+                )
+            },
+            onUsageReset: { [weak self] in
+                self?.cachedTodaySummary = .empty
+            }
+        )
         self.settingsModel = model
 
         let hosting = NSHostingController(rootView: SettingsView(model: model))

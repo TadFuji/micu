@@ -52,30 +52,30 @@ jobs:
             echo "Coverage binary or profdata not found (BIN_PATH=${BIN_PATH}); skipping llvm-cov summary."
           fi
 
-      - name: Lint shell scripts with shellcheck (if installed)
-        run: |
-          if command -v shellcheck >/dev/null 2>&1; then
-            shellcheck scripts/*.sh
-          else
-            echo "shellcheck is not installed; skipping shell script lint."
-          fi
+      - name: Check shell script syntax (zsh -n)
+        run: zsh -n scripts/*.sh
 
       - name: Build ad-hoc signed .app bundle
         run: ./scripts/build_app.sh --adhoc
 
-      - name: Verify bundled app icon (when present in repo)
+      - name: Verify bundled app icon and ad-hoc signature
         run: |
-          if [ -f Resources/AppIcon.icns ]; then
-            test -f dist/micu.app/Contents/Resources/AppIcon.icns
-          else
-            echo "Resources/AppIcon.icns not present; skipping bundled icon check."
-          fi
+          test -f dist/micu.app/Contents/Resources/AppIcon.icns
+          codesign -dvvv dist/micu.app 2>&1 | grep -q "Signature=adhoc"
 
       - name: Run binary self-check
         run: dist/micu.app/Contents/MacOS/micu --self-check
 
-      - name: Build and verify DMG installer (native, headless)
+      - name: Build and verify Universal DMG installer (headless)
         run: |
-          ./scripts/build_dmg.sh --native --no-finder
+          ./scripts/build_dmg.sh --universal --no-finder
           hdiutil verify dist/micu.dmg
           test -f dist/micu.dmg.sha256
+          ATTACH_OUT="$(hdiutil attach -readonly -nobrowse dist/micu.dmg)"
+          VOL_PATH="$(printf '%s\n' "${ATTACH_OUT}" | awk -F'\t' '/\/Volumes\// {print $NF; exit}')"
+          test -d "${VOL_PATH}/micu.app"
+          test -L "${VOL_PATH}/Applications"
+          test -f "${VOL_PATH}/.background/background.png"
+          codesign -dvvv "${VOL_PATH}/micu.app" 2>&1 | grep -q "Signature=adhoc"
+          "${VOL_PATH}/micu.app/Contents/MacOS/micu" --self-check
+          hdiutil detach "${VOL_PATH}"

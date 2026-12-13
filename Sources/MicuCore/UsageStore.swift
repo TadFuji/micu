@@ -261,8 +261,8 @@ public struct UsageDashboardSummary: Sendable, Equatable {
 
 /// Thread-safe JSON persistence store for API token usage history (`usage.json`).
 ///
-/// Marked `@unchecked Sendable`; all disk reads, atomic writes, corrupted-file backups, and
-/// legacy migration are serialized internally via an `NSLock`.
+/// Marked `@unchecked Sendable`; all disk reads, atomic writes, and corrupted-file backups are
+/// serialized internally via an `NSLock`.
 public final class UsageStore: @unchecked Sendable {
     /// Maximum number of usage records retained on disk (`5000`).
     public static let maxStoredRecords = 5000
@@ -273,15 +273,6 @@ public final class UsageStore: @unchecked Sendable {
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support", isDirectory: true)
         return appSupport
             .appendingPathComponent("micu", isDirectory: true)
-            .appendingPathComponent("usage.json", isDirectory: false)
-    }
-
-    /// Legacy `TypelessMini` usage file location checked for one-time migration.
-    public static var legacyFileURL: URL {
-        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support", isDirectory: true)
-        return appSupport
-            .appendingPathComponent("TypelessMini", isDirectory: true)
             .appendingPathComponent("usage.json", isDirectory: false)
     }
 
@@ -375,7 +366,6 @@ public final class UsageStore: @unchecked Sendable {
     }
 
     private func readRecordsLocked() throws -> [UsageRecord] {
-        migrateLegacyIfNeededLocked()
         guard fileManager.fileExists(atPath: fileURL.path) else {
             return []
         }
@@ -421,17 +411,6 @@ public final class UsageStore: @unchecked Sendable {
             salvaged.append(record)
         }
         return salvaged
-    }
-
-    private func migrateLegacyIfNeededLocked() {
-        guard fileURL == Self.defaultFileURL,
-              !fileManager.fileExists(atPath: fileURL.path),
-              fileManager.fileExists(atPath: Self.legacyFileURL.path) else {
-            return
-        }
-        let dir = fileURL.deletingLastPathComponent()
-        try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
-        try? fileManager.copyItem(at: Self.legacyFileURL, to: fileURL)
     }
 
     private func saveRecordsLocked(_ records: [UsageRecord]) throws {

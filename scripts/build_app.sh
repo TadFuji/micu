@@ -9,22 +9,23 @@ Usage: ./scripts/build_app.sh [OPTIONS]
 Build dist/micu.app (Release) and sign it with Hardened Runtime.
 
 Options:
-  --adhoc       Sign with an ad-hoc signature (useful for local testing or CI
-                without an Apple Development certificate; equivalent to
-                MICU_ALLOW_ADHOC_SIGN=1).
+  --adhoc       Force ad-hoc signing (skips Apple Development lookup; useful
+                for CI or clean public/redistributable local builds).
   -h, --help    Show this help message and exit.
 
 Environment variables:
   MICU_SIGN_IDENTITY     Override the Apple Development certificate name.
-  MICU_ALLOW_ADHOC_SIGN  Set to 1 to allow ad-hoc signing when no certificate
-                         is available.
+  MICU_ALLOW_ADHOC_SIGN  Set to 1 to fall back to ad-hoc signing when no
+                         Apple Development certificate is found.
 EOF
 }
+
+FORCE_ADHOC=0
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --adhoc)
-            export MICU_ALLOW_ADHOC_SIGN=1
+            FORCE_ADHOC=1
             shift
             ;;
         -h|--help)
@@ -80,19 +81,24 @@ if [[ ! -f "${ICON_PATH}" ]]; then
 fi
 cp "${ICON_PATH}" "${RESOURCES_DIR}/AppIcon.icns"
 
-SIGN_IDENTITY="${MICU_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Apple Development: [^"]*\)".*/\1/p' | head -n 1 || true)}"
-
-if [[ -n "${SIGN_IDENTITY}" ]]; then
-    echo "Signing ${APP_BUNDLE} with ${SIGN_IDENTITY} (Hardened Runtime)..."
-    codesign --force --options runtime --entitlements "${ENTITLEMENTS_PATH}" --sign "${SIGN_IDENTITY}" "${APP_BUNDLE}"
-elif [[ "${MICU_ALLOW_ADHOC_SIGN:-0}" == "1" ]]; then
-    echo "Warning: No Apple Development certificate found. Signing ${APP_BUNDLE} with ad-hoc signature (MICU_ALLOW_ADHOC_SIGN=1)." >&2
+if [[ "${FORCE_ADHOC}" == "1" ]]; then
+    echo "Signing ${APP_BUNDLE} with ad-hoc signature (--adhoc, Hardened Runtime)..."
     codesign --force --options runtime --entitlements "${ENTITLEMENTS_PATH}" --sign - "${APP_BUNDLE}"
 else
-    echo "Error: Apple Development signing certificate not found." >&2
-    echo "TCC/Keychain 権限を安定維持するため、証明書名を指定してビルドしてください（例: MICU_SIGN_IDENTITY=\"Apple Development: ...\"）。" >&2
-    echo "開発用の一時 ad-hoc 署名を許可する場合のみ MICU_ALLOW_ADHOC_SIGN=1 を指定してください。" >&2
-    exit 1
+    SIGN_IDENTITY="${MICU_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Apple Development: [^"]*\)".*/\1/p' | head -n 1 || true)}"
+
+    if [[ -n "${SIGN_IDENTITY}" ]]; then
+        echo "Signing ${APP_BUNDLE} with ${SIGN_IDENTITY} (Hardened Runtime)..."
+        codesign --force --options runtime --entitlements "${ENTITLEMENTS_PATH}" --sign "${SIGN_IDENTITY}" "${APP_BUNDLE}"
+    elif [[ "${MICU_ALLOW_ADHOC_SIGN:-0}" == "1" ]]; then
+        echo "Warning: No Apple Development certificate found. Signing ${APP_BUNDLE} with ad-hoc signature (MICU_ALLOW_ADHOC_SIGN=1)." >&2
+        codesign --force --options runtime --entitlements "${ENTITLEMENTS_PATH}" --sign - "${APP_BUNDLE}"
+    else
+        echo "Error: Apple Development signing certificate not found." >&2
+        echo "TCC/Keychain 権限を安定維持するため、証明書名を指定してビルドしてください（例: MICU_SIGN_IDENTITY=\"Apple Development: ...\"）。" >&2
+        echo "開発用の一時 ad-hoc 署名を許可する場合のみ MICU_ALLOW_ADHOC_SIGN=1 または --adhoc を指定してください。" >&2
+        exit 1
+    fi
 fi
 
 codesign --verify --strict --verbose=2 "${APP_BUNDLE}"

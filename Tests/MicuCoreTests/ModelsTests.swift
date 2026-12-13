@@ -88,6 +88,20 @@ final class ModelsTests: XCTestCase {
         XCTAssertEqual(loaded, AppSettings())
     }
 
+    func testAppSettingsForwardCompatibleDecodeWithPartialJSON() throws {
+        // 将来フィールドが増減しても既知フィールドを保持し欠損項目を既定値で補完できること
+        let partialJSON = #"{"triggerKey":"rightOption","enablePolish":true}"#
+        defaults.set(Data(partialJSON.utf8), forKey: "dev.micu.app.settings")
+
+        let loaded = AppSettings.load(from: defaults)
+        XCTAssertEqual(loaded.triggerKey, .rightOption)
+        XCTAssertTrue(loaded.enablePolish)
+        XCTAssertEqual(loaded.languagePreset, .japanese)
+        XCTAssertEqual(loaded.polishModel, AppSettings.defaultPolishModel)
+        XCTAssertTrue(loaded.restoreClipboard)
+        XCTAssertEqual(loaded.minRecordingSeconds, 0.35, accuracy: 0.0001)
+    }
+
     func testHistoryItemAndAppPhaseValues() throws {
         let timestamp = Date(timeIntervalSince1970: 1_700_000_000)
         let id = UUID()

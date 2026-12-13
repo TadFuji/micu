@@ -17,6 +17,7 @@ enum KeychainStore {
 
     private static var hasLoadedCache = false
     private static var cachedKey: String?
+    private(set) static var lastLoadFailed = false
 
     static func save(apiKey: String) throws {
         let trimmed = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -56,6 +57,7 @@ enum KeychainStore {
         }
 
         UserDefaults.standard.set(false, forKey: explicitlyClearedKey)
+        lastLoadFailed = false
         cachedKey = trimmed
         hasLoadedCache = true
     }
@@ -67,17 +69,20 @@ enum KeychainStore {
 
         switch loadFromKeychain(service: service) {
         case .found(let current):
+            lastLoadFailed = false
             cachedKey = current
             hasLoadedCache = true
             return current
 
         case .failed:
             // ACL エラー等の場合は既存キー上書きを防ぐため環境変数へフォールバックしない
+            lastLoadFailed = true
             cachedKey = nil
             hasLoadedCache = true
             return nil
 
         case .notFound:
+            lastLoadFailed = false
             break
         }
 
@@ -100,6 +105,7 @@ enum KeychainStore {
     static func delete() throws {
         try deleteFromKeychain(service: service)
         UserDefaults.standard.set(true, forKey: explicitlyClearedKey)
+        lastLoadFailed = false
         cachedKey = nil
         hasLoadedCache = true
     }

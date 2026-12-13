@@ -123,6 +123,18 @@ public struct AppSettings: Codable, Sendable, Equatable {
         self.minRecordingSeconds = minRecordingSeconds
     }
 
+    /// Decodes persisted settings with forward-compatible defaults for missing fields.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = AppSettings()
+        self.triggerKey = try container.decodeIfPresent(TriggerKey.self, forKey: .triggerKey) ?? defaults.triggerKey
+        self.languagePreset = try container.decodeIfPresent(LanguagePreset.self, forKey: .languagePreset) ?? defaults.languagePreset
+        self.enablePolish = try container.decodeIfPresent(Bool.self, forKey: .enablePolish) ?? defaults.enablePolish
+        self.polishModel = try container.decodeIfPresent(String.self, forKey: .polishModel) ?? defaults.polishModel
+        self.restoreClipboard = try container.decodeIfPresent(Bool.self, forKey: .restoreClipboard) ?? defaults.restoreClipboard
+        self.minRecordingSeconds = try container.decodeIfPresent(Double.self, forKey: .minRecordingSeconds) ?? defaults.minRecordingSeconds
+    }
+
     /// Loads settings from `UserDefaults`, returning default ``AppSettings`` if absent or unreadable.
     ///
     /// - Parameter defaults: `UserDefaults` store to read from. Defaults to `.standard`.

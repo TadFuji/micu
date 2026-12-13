@@ -32,11 +32,13 @@ final class SettingsModel: ObservableObject {
 
     @Published var micAuthorized: Bool = false
     @Published var accessibilityAuthorized: Bool = false
+    @Published var keychainLoadFailed: Bool = false
 
     private let dictionaryStore: DictionaryStore
     private let usageStore: UsageStore
     private let geminiClient: GeminiClient
     private let onSettingsChanged: (AppSettings) -> Void
+    private let onUsageReset: (() -> Void)?
 
     init(
         settings: AppSettings,
@@ -44,15 +46,18 @@ final class SettingsModel: ObservableObject {
         usageStore: UsageStore,
         geminiClient: GeminiClient,
         initialTab: SettingsTab = .general,
-        onSettingsChanged: @escaping (AppSettings) -> Void
+        onSettingsChanged: @escaping (AppSettings) -> Void,
+        onUsageReset: (() -> Void)? = nil
     ) {
         self.selectedTab = initialTab
         self.settings = settings
         self.apiKeyInput = KeychainStore.load() ?? ""
+        self.keychainLoadFailed = KeychainStore.lastLoadFailed
         self.dictionaryStore = dictionaryStore
         self.usageStore = usageStore
         self.geminiClient = geminiClient
         self.onSettingsChanged = onSettingsChanged
+        self.onUsageReset = onUsageReset
 
         reloadDictionary()
         reloadUsage()
@@ -80,9 +85,11 @@ final class SettingsModel: ObservableObject {
     }
 
     func saveAPIKey() {
+        guard !isTestingConnection else { return }
         let trimmed = apiKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             try KeychainStore.save(apiKey: trimmed)
+            keychainLoadFailed = false
             apiKeyInput = trimmed
             apiKeyStatusIsError = false
             apiKeyStatusMessage = trimmed.isEmpty
@@ -95,6 +102,7 @@ final class SettingsModel: ObservableObject {
     }
 
     func testAPIKeyConnection() {
+        guard !isTestingConnection else { return }
         let candidate = apiKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !candidate.isEmpty else {
             apiKeyStatusIsError = true
@@ -111,7 +119,14 @@ final class SettingsModel: ObservableObject {
             defer { self.isTestingConnection = false }
             do {
                 try await self.geminiClient.verifyAPIKey(candidate)
+                let current = self.apiKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard current == candidate else {
+                    self.apiKeyStatusIsError = false
+                    self.apiKeyStatusMessage = "接続には成功しましたが、入力値が変更されたため保存をスキップしました。"
+                    return
+                }
                 try KeychainStore.save(apiKey: candidate)
+                self.keychainLoadFailed = false
                 self.apiKeyInput = candidate
                 self.apiKeyStatusIsError = false
                 self.apiKeyStatusMessage = "接続に成功し、API キーを保存しました！Gemini Transcribe 1 を利用できます。"
@@ -125,6 +140,7 @@ final class SettingsModel: ObservableObject {
     func handleWindowDidClose() {
         revealAPIKey = false
         apiKeyInput = KeychainStore.load() ?? ""
+        keychainLoadFailed = KeychainStore.lastLoadFailed
     }
 
     func reloadDictionary() {
@@ -152,6 +168,8 @@ final class SettingsModel: ObservableObject {
         let trimmed = quickTermInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         do {
+            // 下部エディタ上の未保存編集が上書きで消えないよう先に反映する
+            try dictionaryStore.saveRawText(dictionaryRawText)
             let added = try dictionaryStore.appendTerm(trimmed)
             reloadDictionary()
             if added {
@@ -187,6 +205,7 @@ final class SettingsModel: ObservableObject {
         do {
             try usageStore.reset()
             usageSummary = .empty
+            onUsageReset?()
             usageStatusMessage = "使用量の記録をリセットしました。"
         } catch {
             usageStatusMessage = "リセットに失敗しました: \(error.localizedDescription)"
@@ -196,6 +215,7 @@ final class SettingsModel: ObservableObject {
     func refreshPermissions() {
         micAuthorized = AudioRecorder.authorizationStatus() == .authorized
         accessibilityAuthorized = PasteController.isAccessibilityTrusted()
+        keychainLoadFailed = KeychainStore.lastLoadFailed
     }
 
     func requestMicrophonePermission() {
@@ -274,6 +294,7 @@ struct SettingsView: View {
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: .infinity)
+                    .disabled(model.isTestingConnection)
 
                     Button {
                         model.revealAPIKey.toggle()
@@ -281,21 +302,30 @@ struct SettingsView: View {
                         Image(systemName: model.revealAPIKey ? "eye.slash" : "eye")
                     }
                     .help(model.revealAPIKey ? "API キーを隠す" : "API キーを表示")
+                    .disabled(model.isTestingConnection)
                 }
 
                 HStack(spacing: 8) {
                     Button("クリップボードから貼り付け") {
                         model.pasteAPIKeyFromClipboard()
                     }
+                    .disabled(model.isTestingConnection)
                     Spacer()
                     Button("保存") {
                         model.saveAPIKey()
                     }
+                    .disabled(model.isTestingConnection)
                     Button(model.isTestingConnection ? "確認中..." : "接続テスト") {
                         model.testAPIKeyConnection()
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(model.isTestingConnection)
+                }
+
+                if model.keychainLoadFailed {
+                    Text("キーチェーンへのアクセスが許可されていないため既存の API キーを読み込めませんでした（署名更新後などは「接続テスト」または「保存」で再登録してください）。")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
                 }
 
                 if !model.apiKeyStatusMessage.isEmpty {
@@ -468,7 +498,7 @@ struct SettingsView: View {
 
             if model.usageSummary.recentRecords.isEmpty {
                 GroupBox {
-                    Text("まだ記録がありません。右 \(model.settings.triggerKey.shortName) キーを押して音声入力すると、ここにトークン数が自動で記録されます。")
+                    Text("まだ記録がありません。\(model.settings.triggerKey.shortName) キーを押して音声入力すると、ここにトークン数が自動で記録されます。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)

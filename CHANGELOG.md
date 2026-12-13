@@ -12,8 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - DocC `///` documentation comments across public `MicuCore` APIs and expanded `MicuCoreTests` coverage (`ModelsTests`, `GeminiClientTests`, `HotkeyStateMachineTests`, `UsageStoreTests`).
 
 ### Changed
-- Enhanced `.github/workflows/ci.yml` with read-only `contents: read` permissions, `swift test --enable-code-coverage` and `MicuCore` `llvm-cov` reporting, optional `shellcheck` linting for `scripts/*.sh`, and conditional `AppIcon.icns` bundle verification.
-- Updated `CONTRIBUTING.md` (documenting `make coverage`, `make icon`, and DocC `///` API comments) and `SECURITY.md` (documenting Dependabot monitoring and verification-only CI).
+- Enhanced `.github/workflows/ci.yml` with read-only `contents: read` permissions, `swift test --enable-code-coverage` and `MicuCore` `llvm-cov` reporting, `zsh -n scripts/*.sh` syntax verification, ad-hoc `.app` signature checks, and headless Universal DMG build & verification.
+- Hardened pre-release privacy, focus safety, and packaging: added frontmost-app & secure-input re-checks before auto-paste, `didActivateApplicationNotification` cancellation on app switching, immediate audio file deletion upon reading into memory, `AppSettings` forward-compatible `Codable` decoding, Keychain test/save race guards, `make build-adhoc` / `make package` forced ad-hoc isolation, and removal of legacy migration code.
+- Updated `CONTRIBUTING.md` (documenting `make coverage`, `make icon`, `Package.swift` header order, and DocC `///` API comments) and `SECURITY.md` (documenting Dependabot monitoring, focus/clipboard protections, and verification-only CI).
 
 ## [1.0.0] - 2026-12-11
 

@@ -24,7 +24,7 @@ public struct DictionaryEntry: Equatable, Sendable {
 
 /// Thread-safe file store and parser for the user's custom dictionary (`dictionary.txt`).
 ///
-/// Marked `@unchecked Sendable`; all file I/O, legacy migration, and in-memory cache updates are
+/// Marked `@unchecked Sendable`; all file I/O and in-memory cache updates are
 /// serialized internally via an `NSRecursiveLock`.
 public final class DictionaryStore: @unchecked Sendable {
     /// Maximum number of dictionary entries loaded or appended (`1000`).
@@ -36,15 +36,6 @@ public final class DictionaryStore: @unchecked Sendable {
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support", isDirectory: true)
         return appSupport
             .appendingPathComponent("micu", isDirectory: true)
-            .appendingPathComponent("dictionary.txt", isDirectory: false)
-    }
-
-    /// Legacy `TypelessMini` dictionary file location checked for one-time migration.
-    public static var legacyFileURL: URL {
-        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support", isDirectory: true)
-        return appSupport
-            .appendingPathComponent("TypelessMini", isDirectory: true)
             .appendingPathComponent("dictionary.txt", isDirectory: false)
     }
 
@@ -317,15 +308,7 @@ public final class DictionaryStore: @unchecked Sendable {
             try fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
         }
         if !fileManager.fileExists(atPath: fileURL.path) {
-            if fileURL == Self.defaultFileURL, fileManager.fileExists(atPath: Self.legacyFileURL.path) {
-                do {
-                    try fileManager.copyItem(at: Self.legacyFileURL, to: fileURL)
-                } catch CocoaError.fileWriteFileExists {
-                    // 別プロセスが先に作成した場合はそのまま利用
-                }
-            } else {
-                try Self.defaultTemplate.write(to: fileURL, atomically: true, encoding: .utf8)
-            }
+            try Self.defaultTemplate.write(to: fileURL, atomically: true, encoding: .utf8)
         }
     }
 
