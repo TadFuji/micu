@@ -1,43 +1,47 @@
-name: Bug Report
-description: Report a bug or unexpected behavior in micu
+name: 不具合の報告 / Bug Report
+description: micu の不具合や想定外の動作を報告する / Report a bug or unexpected behavior in micu
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for reporting an issue! Please make sure **not** to include your Gemini API key or personal transcripts.
+        ご報告ありがとうございます！日本語・英語どちらで書いていただいても大丈夫です。
+        **Gemini API キーや個人的な音声入力内容は含めないようご注意ください。**
+
+        Thank you for reporting an issue! Both Japanese and English are welcome. Please make sure **not** to include your Gemini API key or personal transcripts.
   - type: textarea
     id: description
     attributes:
-      label: What happened?
-      description: A clear description of the bug.
+      label: どのような問題が起きましたか？ / What happened?
+      description: 起きている現象をわかりやすく教えてください / A clear description of the bug.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
+      label: 再現手順 / Steps to reproduce
       placeholder: |
-        1. Hold Shift + Right Command...
-        2. Speak...
-        3. Release...
+        1. 右 Command（または Shift + 右 Command）を長押しする
+        2. 話して離す
+        3. 〇〇が起きる
     validations:
       required: true
   - type: input
     id: macos
     attributes:
-      label: macOS version & Mac model
-      placeholder: "e.g., macOS 15.3 / Apple Silicon"
+      label: macOS バージョン・Mac の機種 / macOS version & Mac model
+      placeholder: "例: macOS 15.3 / Apple Silicon (M3)"
     validations:
       required: true
   - type: dropdown
     id: signing
     attributes:
-      label: Signing mode
+      label: 導入方法・署名形式 / Installation & signing mode
       options:
-        - Apple Development certificate (make build)
-        - Ad-hoc signature (make build-adhoc)
-        - Unknown
+        - 配布版インストーラー（micu.dmg / GitHub Releases）
+        - ソースからビルド・Apple Development 署名（make build）
+        - ソースからビルド・ad-hoc 署名（make build-adhoc）
+        - わからない / Unknown
     validations:
       required: true

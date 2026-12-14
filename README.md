@@ -101,14 +101,25 @@
 
 ## クイックスタート
 
-### インストール方法（DMG インストーラー）
+### インストール方法（DMG インストーラー・初心者向け）
 
-GitHub Releases に `micu.dmg` が添付されている場合は、ソースからビルドせずにすぐ導入できます。
+ソースからビルドせず、インストーラー（`micu.dmg`）ですぐに導入できます。
 
-1. `micu.dmg` と `micu.dmg.sha256` をダウンロードし、`shasum -a 256 -c micu.dmg.sha256` で整合性を確認したうえで `micu.dmg` を開きます。
-2. 開いたウィンドウ内で **`micu.app` を `Applications` フォルダへドラッグ＆ドロップ** します。
+1. [**最新の `micu.dmg` を直接ダウンロード**](https://github.com/TadFuji/micu/releases/latest/download/micu.dmg) します（[配布ページ（Releases）はこちら](https://github.com/TadFuji/micu/releases/latest)）。
+2. ダウンロードした `micu.dmg` をダブルクリックして開き、**`micu.app` を `Applications`（アプリケーション）フォルダへドラッグ＆ドロップ** します。
 3. アプリケーションフォルダから `micu` を起動します。
-   - **初回起動時と更新時の注意（ad-hoc 署名・Apple 公証なし）**: 初回に「開発元を確認できないため開けません」等が表示された場合は、Apple 公式手順に従い **「システム設定」→「プライバシーとセキュリティ」→「このまま開く」** から許可してください。また、ad-hoc 署名版を新しいバージョンへ更新した際は、macOS の仕様上、アクセシビリティ権限と Keychain のアクセス確認を再設定する必要があります。
+   - **はじめて開くときの注意（ad-hoc 署名・Apple 公証なし）**: 初回だけ Mac に「開発元を確認できないため開けません」等が表示された場合は、Apple 公式手順に従い **左上のリンゴマーク →「システム設定」→「プライバシーとセキュリティ」→「このまま開く」** から許可してください。また、ad-hoc 署名版を新しいバージョンへ更新した際は、macOS の仕様上、アクセシビリティ権限と Keychain のアクセス確認を再設定する必要があります。
+
+<details>
+<summary>任意：ダウンロードファイルの整合性確認（SHA-256 検証）</summary>
+
+[Releases ページ](https://github.com/TadFuji/micu/releases/latest) から `micu.dmg` と `micu.dmg.sha256` の両方をダウンロードし、以下で改ざんがないか検証できます。
+
+```zsh
+shasum -a 256 -c micu.dmg.sha256
+```
+
+</details>
 
 ### 動作環境
 - **OS**: macOS 14.0（Sonoma）以降（DMG 版は Apple Silicon / Intel 両対応 Universal バイナリ）

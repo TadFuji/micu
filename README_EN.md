@@ -103,12 +103,23 @@ Displayed in a non-activating floating `NSPanel` (`.ultraThinMaterial`), the HUD
 
 ### Install via DMG Installer
 
-If `micu.dmg` is attached to a GitHub Release, you can install without building from source:
+You can install `micu` directly using the `micu.dmg` installer without building from source:
 
-1. Download `micu.dmg` and `micu.dmg.sha256`, verify integrity with `shasum -a 256 -c micu.dmg.sha256`, then open `micu.dmg`.
-2. Drag **`micu.app` into the `Applications` folder** inside the mounted window.
+1. [**Download the latest `micu.dmg` directly**](https://github.com/TadFuji/micu/releases/latest/download/micu.dmg) (or visit the [Releases page](https://github.com/TadFuji/micu/releases/latest)).
+2. Open `micu.dmg` and drag **`micu.app` into the `Applications` folder** inside the mounted window.
 3. Launch `micu` from `/Applications`.
    - **First-launch & update note (ad-hoc signed / unnotarized)**: If macOS Gatekeeper blocks the initial launch, follow Apple's standard steps in **System Settings → Privacy & Security → Open Anyway**. Because public DMG builds use ad-hoc signing, upgrading to a newer DMG requires re-enabling Accessibility permission and confirming Keychain access once.
+
+<details>
+<summary>Optional: Verify download integrity (SHA-256 checksum)</summary>
+
+Download both `micu.dmg` and `micu.dmg.sha256` from the [Releases page](https://github.com/TadFuji/micu/releases/latest), then run:
+
+```zsh
+shasum -a 256 -c micu.dmg.sha256
+```
+
+</details>
 
 ### Prerequisites
 - **macOS 14.0+** (Sonoma or newer; DMG builds are Universal binaries for both Apple Silicon and Intel Macs)

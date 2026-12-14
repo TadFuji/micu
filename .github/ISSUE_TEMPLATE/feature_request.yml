@@ -1,19 +1,24 @@
-name: Feature Request
-description: Suggest an improvement or new capability for micu
+name: 機能の要望 / Feature Request
+description: 新機能や改善アイデアを提案する / Suggest an improvement or new capability for micu
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        アイデアの共有ありがとうございます！日本語・英語どちらでも歓迎します。
+        Thank you for your suggestion! Both Japanese and English are welcome.
   - type: textarea
     id: problem
     attributes:
-      label: What problem does this solve?
-      description: Describe your dictation workflow or pain point.
+      label: どんな困りごと・目的がありますか？ / What problem does this solve?
+      description: ふだんの音声入力で不便に感じている点などを教えてください / Describe your dictation workflow or pain point.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed solution
-      description: How should it work from the user's perspective?
+      label: こうなったら嬉しい（提案内容） / Proposed solution
+      description: どのような動きになると使いやすいか教えてください / How should it work from the user's perspective?
     validations:
       required: true
